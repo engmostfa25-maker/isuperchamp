@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم — ISUPERCHAMP</title>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body{font-family:'Cairo',sans-serif;background:#f4f6f9;color:#2c3e50;padding:24px}
+        .dashboard{max-width:1200px;margin:0 auto}
+        .admin-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px;padding:28px 24px;background:#fff;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,0.06);}
+        .admin-header h1{font-size:28px;margin-bottom:8px;color:#1a252f}
+        .admin-header p{color:#657786;line-height:1.7;max-width:760px}
+        .header-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+        .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+        .stat-card{background:#fff;padding:22px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,0.05);border:1px solid #eef1f5;text-align:right}
+        .stat-card .stat-title{display:block;color:#667085;font-weight:700;margin-bottom:10px}
+        .stat-card strong{font-size:28px;color:#0f172a}
+        .grid-layout{display:grid;grid-template-columns:1.4fr 0.9fr;gap:20px;margin-bottom:24px}
+        .panel{background:#fff;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,0.04);padding:22px}
+        .panel-header{margin-bottom:20px}
+        .panel-header h2{font-size:22px;color:#111827;margin-bottom:8px}
+        .panel-subtitle{display:block;color:#475569;font-size:14px}
+        .product-form .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .product-form .col{width:100%}
+        .product-form input,.product-form select{width:100%;padding:12px;border:1px solid #d6d6d6;border-radius:12px;background:#fafbfc;font-family:inherit;font-size:15px}
+        .product-form select{cursor:pointer}
+        .product-form label{display:block;font-weight:700;font-size:13px;color:#334155;margin-bottom:6px}
+        .checkbox-row{display:flex;gap:18px;align-items:center;margin:18px 0}
+        .checkbox-row label{font-weight:600;color:#334155}
+        .checkbox-row input{margin-left:6px;width:16px;height:16px}
+        .form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+        .button{background:#2563eb;color:#fff;padding:12px 18px;border:none;border-radius:12px;cursor:pointer;font-weight:700;transition:transform .2s ease,box-shadow .2s ease}
+        .button:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(37,99,235,0.16)}
+        .button.secondary{background:#f8fafc;color:#111827;border:1px solid #cbd5e1}
+        .button.danger{background:#ef4444}
+        .button.small{padding:8px 10px;font-size:13px;border-radius:10px}
+        .panel-summary .summary-block{margin-top:16px}
+        .summary-list{display:grid;gap:10px}
+        .summary-item{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;align-items:center}
+        .summary-item strong{font-size:15px;color:#0f172a}
+        .table-wrapper{overflow-x:auto}
+        table{width:100%;border-collapse:separate;border-spacing:0 10px}
+        th,td{text-align:right;padding:12px 14px;vertical-align:middle}
+        th{color:#475569;font-weight:700;font-size:14px}
+        td{background:#fff;border-bottom:1px solid #eff6ff}
+        tr td:first-child{min-width:220px}
+        .actions-cell{display:flex;gap:8px;justify-content:flex-end;}
+        @media(max-width:980px){.stats-grid,.grid-layout{grid-template-columns:1fr}.admin-header{flex-direction:column;align-items:flex-start}}
+        @media(max-width:680px){.product-form .row{grid-template-columns:1fr}}
+        /* ——— قسم البنرات الاحترافي ——— */
+        .banner-panel{border:1px solid #e8edf3;overflow:hidden}
+        .banner-panel-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid #eef2f6;margin-bottom:24px}
+        .banner-panel-top .panel-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:10px}
+        .banner-count-pill{background:#f1f5f9;color:#475569;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid #e2e8f0}
+        .banner-count-pill strong{color:#0f172a}
+        .banner-studio{display:grid;grid-template-columns:1.15fr 0.85fr;gap:24px;align-items:stretch}
+        .banner-upload-card{background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 100%);border:1px solid #e2e8f0;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px}
+        .banner-upload-card.has-preview .banner-drop-zone{min-height:72px;padding:14px}
+        .banner-upload-card.has-preview .banner-drop-icon,
+        .banner-upload-card.has-preview .banner-specs{display:none}
+        .banner-upload-card h3{font-size:15px;color:#334155;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
+        .banner-upload-card h3 i{color:#2563eb}
+        .banner-drop-zone{position:relative;border:2px dashed #94a3b8;border-radius:16px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px;cursor:pointer;background:#fff;transition:all .25s ease}
+        .banner-drop-zone:hover,.banner-drop-zone.dragover{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 4px rgba(37,99,235,0.08)}
+        .banner-drop-zone.has-file{border-style:solid;border-color:#22c55e;background:#f0fdf4}
+        .banner-drop-zone input[type=file]{display:none}
+        .banner-drop-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#dbeafe,#eff6ff);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:26px;color:#2563eb;transition:transform .2s}
+        .banner-drop-zone:hover .banner-drop-icon{transform:scale(1.05)}
+        .banner-drop-title{font-size:16px;font-weight:800;color:#0f172a;margin-bottom:6px}
+        .banner-drop-hint{color:#64748b;font-size:13px;line-height:1.6;max-width:280px}
+        .banner-specs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+        .banner-specs span{font-size:11px;font-weight:700;color:#475569;background:#fff;border:1px solid #e2e8f0;padding:5px 10px;border-radius:8px}
+        .banner-live-preview{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:21/6;min-height:100px;background:#0f172a;display:none}
+        .banner-live-preview.visible{display:block}
+        .banner-live-preview img{width:100%;height:100%;object-fit:cover}
+        .banner-live-preview .preview-label{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;backdrop-filter:blur(4px)}
+        .banner-live-preview .preview-remove{position:absolute;top:10px;left:10px;width:32px;height:32px;border:none;border-radius:8px;background:rgba(239,68,68,0.9);color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+        .banner-form-side{display:flex;flex-direction:column;gap:16px}
+        .banner-field label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#334155;margin-bottom:8px}
+        .banner-field label i{color:#64748b;font-size:12px;width:16px;text-align:center}
+        .banner-field input{width:100%;padding:13px 14px;border:1px solid #d1d9e6;border-radius:12px;background:#fff;font-family:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s}
+        .banner-field input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
+        .banner-field input::placeholder{color:#94a3b8}
+        .banner-form-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:8px}
+        .banner-form-actions .button{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:8px;padding:14px 18px;font-size:15px}
+        .banner-form-actions .button:disabled{opacity:0.45;cursor:not-allowed;transform:none;box-shadow:none}
+        .banner-form-actions .btn-ghost{background:transparent;color:#64748b;border:1px solid #e2e8f0;font-weight:600}
+        .banner-form-actions .btn-ghost:hover{background:#f8fafc;transform:none;box-shadow:none}
+        .banner-gallery-header{display:flex;justify-content:space-between;align-items:center;margin:28px 0 16px;padding-top:24px;border-top:1px solid #eef2f6}
+        .banner-gallery-header h3{font-size:17px;color:#0f172a;margin:0}
+        .banner-gallery-header span{font-size:13px;color:#64748b}
+        .banner-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+        .banner-preview-card{position:relative;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,0.06);transition:transform .2s,box-shadow .2s}
+        .banner-preview-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(15,23,42,0.1)}
+        .banner-preview-card .banner-thumb{position:relative;aspect-ratio:21/6;overflow:hidden;background:#1e293b}
+        .banner-preview-card .banner-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+        .banner-preview-card .banner-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,0.5),transparent 50%)}
+        .banner-preview-card .banner-order{position:absolute;top:10px;right:10px;background:#fff;color:#0f172a;font-size:11px;font-weight:800;padding:4px 9px;border-radius:6px;z-index:1}
+        .banner-preview-card .banner-actions{position:absolute;top:10px;left:10px;z-index:1}
+        .banner-preview-card .banner-meta{padding:14px 16px}
+        .banner-preview-card .banner-meta strong{display:block;font-size:14px;color:#0f172a;margin-bottom:4px}
+        .banner-preview-card .banner-meta small{color:#64748b;font-size:12px;word-break:break-all}
+        .banner-preview-card .banner-meta .no-link{color:#94a3b8;font-style:italic}
+        .empty-banners{grid-column:1/-1;text-align:center;padding:48px 24px;color:#64748b;background:linear-gradient(180deg,#f8fafc,#fff);border-radius:16px;border:1px dashed #cbd5e1}
+        .empty-banners i{font-size:40px;color:#cbd5e1;margin-bottom:14px;display:block}
+        .empty-banners strong{display:block;color:#334155;font-size:16px;margin-bottom:6px}
+        @media(max-width:900px){.banner-studio{grid-template-columns:1fr}}
+        @media(max-width:680px){.banner-panel-top{flex-direction:column}}
+        .admin-login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1a6fd4);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9999}
+        .admin-login-box{background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,0.25);text-align:center}
+        .admin-login-box .login-logo{font-size:22px;font-weight:800;color:#0f172a;margin-bottom:8px}
+        .admin-login-box .login-logo span{color:#2563eb}
+        .admin-login-box p{color:#64748b;font-size:14px;margin-bottom:28px}
+        .admin-login-box label{display:block;text-align:right;font-weight:700;font-size:13px;color:#334155;margin-bottom:6px}
+        .admin-login-box input{width:100%;padding:13px 14px;border:1px solid #d1d9e6;border-radius:12px;font-family:inherit;font-size:15px;margin-bottom:16px}
+        .admin-login-box input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
+        .admin-login-error{color:#ef4444;font-size:13px;font-weight:700;min-height:20px;margin-bottom:12px}
+        .admin-login-box .button{width:100%;padding:14px;font-size:16px}
+        #admin-app{display:none}
+        .admin-layout{display:flex;gap:20px;align-items:flex-start}
+        .admin-sidebar{width:240px;flex-shrink:0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,0.05);border:1px solid #eef1f5;position:sticky;top:24px}
+        .admin-sidebar-title{font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px 12px}
+        .admin-tab-btn{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border:none;border-radius:12px;background:transparent;font-family:inherit;font-size:15px;font-weight:700;color:#475569;cursor:pointer;text-align:right;transition:all .2s;margin-bottom:4px}
+        .admin-tab-btn i{width:22px;text-align:center;font-size:17px;color:#64748b}
+        .admin-tab-btn:hover{background:#f1f5f9;color:#0f172a}
+        .admin-tab-btn.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 8px 20px rgba(37,99,235,0.25)}
+        .admin-tab-btn.active i{color:#fff}
+        .admin-tab-btn.perm-hidden,[data-require].perm-hidden{display:none!important}
+        .admin-user-badge{background:#eff6ff;color:#1d4ed8;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;border:1px solid #bfdbfe}
+        .role-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px}
+        .role-card strong{color:#0f172a;display:block;margin-bottom:4px}
+        .role-card small{color:#64748b;font-size:12px;line-height:1.6}
+        .status-badge{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700}
+        .status-pending{background:#fef3c7;color:#b45309}
+        .status-processing{background:#dbeafe;color:#1d4ed8}
+        .status-shipped{background:#ede9fe;color:#6d28d9}
+        .status-delivered{background:#dcfce7;color:#15803d}
+        .status-cancelled{background:#fee2e2;color:#b91c1c}
+        .order-status-select{padding:6px 10px;border-radius:8px;border:1px solid #d1d9e6;font-family:inherit;font-size:13px}
+        .admin-main{flex:1;min-width:0}
+        .admin-tab-panel{display:none;animation:tabFade .25s ease}
+        .admin-tab-panel.active{display:block}
+        @keyframes tabFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+        .admin-header.compact{padding:20px 22px;margin-bottom:20px}
+        .admin-header.compact h1{font-size:22px;margin-bottom:4px}
+        .admin-header.compact p{font-size:13px}
+        .tab-panel-title{margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #eef2f6}
+        .tab-panel-title h2{font-size:20px;color:#0f172a;margin-bottom:6px}
+        .tab-panel-title p{color:#64748b;font-size:14px;margin:0}
+        .notif-wrap{position:relative}
+        .notif-btn{width:44px;height:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;font-size:18px;color:#475569;display:flex;align-items:center;justify-content:center;position:relative;transition:all .2s}
+        .notif-btn:hover{border-color:#2563eb;color:#2563eb}
+        .notif-btn.has-new{color:#2563eb;border-color:#2563eb;background:#eff6ff}
+        .notif-badge{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;padding:0 5px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;border-radius:50%;display:none;align-items:center;justify-content:center}
+        .notif-badge.show{display:flex}
+        .notif-dropdown{position:absolute;top:calc(100% + 10px);left:0;width:min(380px,92vw);background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,0.15);border:1px solid #e2e8f0;z-index:500;display:none;overflow:hidden}
+        .notif-dropdown.open{display:block}
+        .notif-dropdown-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #eef2f6;background:#f8fafc}
+        .notif-dropdown-head h4{margin:0;font-size:15px;color:#0f172a}
+        .notif-dropdown-body{max-height:360px;overflow-y:auto;padding:8px}
+        .notif-order{padding:12px 14px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:8px;background:#fff;cursor:pointer;transition:background .2s}
+        .notif-order:hover{background:#f8fafc}
+        .notif-order.unread{border-color:#93c5fd;background:#eff6ff}
+        .notif-order-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+        .notif-order-top strong{font-size:14px;color:#0f172a}
+        .notif-order-top span{font-size:12px;color:#64748b;white-space:nowrap}
+        .notif-order-items{font-size:12px;color:#475569;line-height:1.6}
+        .notif-order-total{font-size:13px;font-weight:800;color:#22c55e;margin-top:6px}
+        .notif-empty{padding:32px 16px;text-align:center;color:#94a3b8;font-size:14px}
+        .notif-tab-badge{background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;margin-right:auto;margin-left:6px}
+        .order-detail-card{padding:16px;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:12px;background:#fff}
+        .order-detail-card.unread{border-color:#93c5fd;background:#f8fbff}
+        .order-items-table{width:100%;font-size:13px;margin-top:10px}
+        .order-items-table td,.order-items-table th{padding:8px;text-align:right;border-bottom:1px solid #f1f5f9}
+        @media(max-width:900px){
+            .admin-layout{flex-direction:column}
+            .admin-sidebar{width:100%;position:static;display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+            .admin-sidebar-title{width:100%}
+            .admin-tab-btn{width:auto;flex:1 1 calc(50% - 8px);justify-content:center;font-size:13px;padding:12px}
+        }
+    </style>
+</head>
+<body>
+
+    <div id="admin-login" class="admin-login-screen">
+        <div class="admin-login-box">
+            <div class="login-logo"><i class="fas fa-lock" style="color:#2563eb;margin-left:8px;"></i> ISUPER<span>CHAMP</span></div>
+            <p>لوحة التحكم — سجّل الدخول للمتابعة</p>
+            <form id="admin-login-form">
+                <label for="admin-user">اسم المستخدم</label>
+                <input type="text" id="admin-user" name="username" autocomplete="username" required placeholder="admin">
+                <label for="admin-pass">كلمة المرور</label>
+                <input type="password" id="admin-pass" name="password" autocomplete="current-password" required>
+                <div id="admin-login-error" class="admin-login-error"></div>
+                <button type="submit" class="button"><i class="fas fa-sign-in-alt"></i> دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-app" class="dashboard">
+        <header class="admin-header compact">
+            <div>
+                <h1>لوحة تحكم ISUPERCHAMP</h1>
+                <p><a href="https://isuperchamp.com" target="_blank" rel="noopener" style="color:#2563eb;font-weight:700;">isuperchamp.com</a></p>
+            </div>
+            <div class="header-actions">
+                <div class="admin-user-badge" id="admin-user-badge"></div>
+                <div class="notif-wrap" id="notif-wrap">
+                    <button type="button" class="notif-btn" id="notif-toggle" title="طلبات البيع" aria-label="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notif-badge">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notif-dropdown">
+                        <div class="notif-dropdown-head">
+                            <h4><i class="fas fa-shopping-bag"></i> طلبات البيع</h4>
+                            <button type="button" class="button small secondary" id="notif-mark-all" data-require="orders_manage">تعليم الكل كمقروء</button>
+                        </div>
+                        <div class="notif-dropdown-body" id="notif-list"></div>
+                    </div>
+                </div>
+                <a class="button secondary" href="index.html"><i class="fas fa-home"></i></a>
+                <a class="button secondary" href="products.html"><i class="fas fa-store"></i></a>
+                <button type="button" id="admin-logout-btn" class="button danger"><i class="fas fa-sign-out-alt"></i> خروج</button>
+            </div>
+        </header>
+
+        <div class="admin-layout">
+            <nav class="admin-sidebar" aria-label="أقسام لوحة التحكم">
+                <div class="admin-sidebar-title">الخدمات</div>
+                <button type="button" class="admin-tab-btn active" data-tab="overview">
+                    <i class="fas fa-chart-pie"></i> نظرة عامة
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="orders">
+                    <i class="fas fa-receipt"></i> الطلبات
+                    <span class="notif-tab-badge" id="orders-tab-badge" style="display:none;">0</span>
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="product-form">
+                    <i class="fas fa-plus-circle"></i> إضافة منتج
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="product-list">
+                    <i class="fas fa-boxes-stacked"></i> قائمة المنتجات
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="categories">
+                    <i class="fas fa-tags"></i> الأصناف
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="banners">
+                    <i class="fas fa-images"></i> البنرات الدعائية
+                </button>
+                <button type="button" class="admin-tab-btn" data-tab="users">
+                    <i class="fas fa-users-cog"></i> المستخدمين والصلاحيات
+                </button>
+            </nav>
+
+            <div class="admin-main">
+
+        <!-- تبويب: نظرة عامة -->
+        <div id="tab-overview" class="admin-tab-panel active">
+            <div class="tab-panel-title">
+                <h2>نظرة عامة</h2>
+                <p>إحصائيات المتجر وتقارير سريعة</p>
+            </div>
+            <section class="stats-grid" style="margin-bottom:24px;">
+                <div class="stat-card">
+                    <span class="stat-title">المنتجات الكلية</span>
+                    <strong id="stat-total-products">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">إجمالي المبيعات</span>
+                    <strong id="stat-total-sales">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">الإيرادات</span>
+                    <strong id="stat-total-revenue">0</strong>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">قرب النفاذ</span>
+                    <strong id="stat-low-stock">0</strong>
+                </div>
+            </section>
+            <div class="grid-layout" style="margin-bottom:0;">
+                <section class="panel panel-summary">
+                    <div class="panel-header"><h2>الأكثر طلباً</h2></div>
+                    <div id="best-selling" class="summary-list"></div>
+                </section>
+                <section class="panel panel-summary">
+                    <div class="panel-header"><h2>قريب على النفاذ</h2></div>
+                    <div id="low-stock" class="summary-list"></div>
+                </section>
+            </div>
+            <div style="margin-top:20px;">
+                <button type="button" id="refresh-dashboard" class="button"><i class="fas fa-sync-alt"></i> تحديث البيانات</button>
+            </div>
+        </div>
+
+        <!-- تبويب: الطلبات -->
+        <div id="tab-orders" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>طلبات البيع</h2>
+                <p>تصل هنا عند إتمام العميل للشراء من الموقع</p>
+            </div>
+            <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;" data-require="orders_manage">
+                <button type="button" class="button secondary" id="orders-mark-all-btn"><i class="fas fa-check-double"></i> تعليم الكل كمقروء</button>
+                <button type="button" class="button danger" id="orders-clear-read-btn"><i class="fas fa-trash"></i> حذف المقروءة</button>
+            </div>
+            <div id="orders-full-list"></div>
+        </div>
+
+        <!-- تبويب: المستخدمين -->
+        <div id="tab-users" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>المستخدمين والصلاحيات</h2>
+                <p>إضافة موظفين أو حسابات شركات الشحن وتحديد ما يمكنهم الوصول إليه</p>
+            </div>
+            <div class="grid-layout" style="margin-bottom:24px;">
+                <section class="panel">
+                    <div class="panel-header"><h2>إضافة / تعديل مستخدم</h2></div>
+                    <form id="user-form" class="product-form">
+                        <input type="hidden" id="user-edit-id">
+                        <div class="row">
+                            <div class="col">
+                                <label for="user-name">الاسم الكامل</label>
+                                <input type="text" id="user-name" required placeholder="مثال: أحمد — شركة الشحن">
+                            </div>
+                            <div class="col">
+                                <label for="user-username">اسم المستخدم</label>
+                                <input type="text" id="user-username" required dir="ltr" style="text-align:left;" placeholder="shipping01">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <label for="user-password">كلمة المرور</label>
+                                <input type="password" id="user-password" placeholder="6 أحرف على الأقل (اتركها فارغة عند التعديل)">
+                            </div>
+                            <div class="col">
+                                <label for="user-role">الصلاحية</label>
+                                <select id="user-role" required></select>
+                            </div>
+                        </div>
+                        <div class="checkbox-row" id="user-active-row" style="display:none;">
+                            <label><input type="checkbox" id="user-active" checked> الحساب مفعّل</label>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="button" id="user-submit-btn"><i class="fas fa-user-plus"></i> حفظ المستخدم</button>
+                            <button type="button" class="button secondary" id="user-cancel-btn">إلغاء</button>
+                        </div>
+                        <div id="user-form-error" style="color:#ef4444;font-weight:700;margin-top:10px;"></div>
+                    </form>
+                </section>
+                <section class="panel panel-summary">
+                    <div class="panel-header"><h2>الصلاحيات حسب الدور</h2></div>
+                    <div id="roles-legend"></div>
+                </section>
+            </div>
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>قائمة المستخدمين</h2>
+                    <span class="panel-subtitle">العدد: <strong id="users-count">0</strong></span>
+                </div>
+                <div id="users-admin-list" class="summary-list"></div>
+            </section>
+        </div>
+
+        <!-- تبويب: إضافة منتج -->
+        <div id="tab-product-form" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>إضافة / تعديل منتج</h2>
+                <p>أدخل بيانات المنتج ثم احفظ — عند التعديل من القائمة يُملأ النموذج تلقائياً</p>
+            </div>
+            <section class="panel panel-form">
+                <form id="product-form" class="product-form">
+                    <div class="row">
+                        <div class="col">
+                            <label>اسم المنتج</label>
+                            <input type="text" id="p-name" required>
+                        </div>
+                        <div class="col">
+                            <label for="p-category">الصنف / التصنيف</label>
+                            <select id="p-category" required>
+                                <option value="">— اختر الصنف —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label>سعر البيع (ج.م)</label>
+                            <input type="number" id="p-price" required>
+                        </div>
+                        <div class="col">
+                            <label>سعر العرض</label>
+                            <input type="number" id="p-salePrice" placeholder="اختياري">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label>المخزون</label>
+                            <input type="number" id="p-stock" value="20" required>
+                        </div>
+                        <div class="col">
+                            <label>صورة المنتج</label>
+                            <input type="text" id="p-image" placeholder="assets/images/1.png">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label>أيقونة FontAwesome</label>
+                            <input type="text" id="p-icon" placeholder="مثال: fas fa-prescription-bottle-alt">
+                        </div>
+                        <div class="col">
+                            <label>الوحدات المباعة</label>
+                            <input type="number" id="p-soldCount" value="0">
+                        </div>
+                    </div>
+                    <div class="checkbox-row">
+                        <label><input type="checkbox" id="p-onSale"> في العروض</label>
+                        <label><input type="checkbox" id="p-featured"> في الصفحة الرئيسية</label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="button">حفظ المنتج</button>
+                        <button type="button" id="clear-storage" class="button danger" data-require="users">مسح كل المنتجات</button>
+                        <button type="button" id="cancel-edit" class="button secondary">إلغاء التعديل</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- تبويب: قائمة المنتجات -->
+        <div id="tab-product-list" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>قائمة المنتجات</h2>
+                <p>تعديل أو حذف أي منتج — اضغط تعديل للانتقال لنموذج الإضافة</p>
+            </div>
+            <section class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الفئة</th>
+                                <th>السعر</th>
+                                <th>المخزون</th>
+                                <th>المباع</th>
+                                <th>الحالة</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-list"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- تبويب: الأصناف -->
+        <div id="tab-categories" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>إدارة الأصناف</h2>
+                <p>الأصناف تظهر في المتجر وفي قائمة إضافة المنتج — الرمز بالإنجليزية بدون مسافات</p>
+            </div>
+            <section class="panel">
+                <form id="category-form" class="product-form" style="max-width:640px;margin-bottom:24px;">
+                    <div class="row">
+                        <div class="col">
+                            <label for="cat-label">اسم الصنف (عربي)</label>
+                            <input type="text" id="cat-label" placeholder="مثال: أحماض أمينية" required>
+                        </div>
+                        <div class="col">
+                            <label for="cat-id">الرمز (إنجليزي)</label>
+                            <input type="text" id="cat-id" placeholder="مثال: amino" dir="ltr" style="text-align:left;">
+                            <small style="color:#64748b;font-size:12px;">يُولَّد تلقائياً من الاسم إن تُرك فارغاً — a-z و 0-9 فقط</small>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="button"><i class="fas fa-plus"></i> إضافة صنف</button>
+                    </div>
+                    <div id="category-form-error" style="color:#ef4444;font-weight:700;margin-top:10px;"></div>
+                </form>
+                <div class="panel-header" style="margin-bottom:12px;">
+                    <h2>الأصناف الحالية</h2>
+                    <span class="panel-subtitle">عدد الأصناف: <strong id="categories-count">0</strong></span>
+                </div>
+                <div id="categories-admin-list" class="summary-list"></div>
+            </section>
+        </div>
+
+        <!-- تبويب: البنرات -->
+        <div id="tab-banners" class="admin-tab-panel">
+            <div class="tab-panel-title">
+                <h2>البنرات الدعائية</h2>
+                <p>تظهر في الصفحة الرئيسية وصفحة المتجر</p>
+            </div>
+        <section class="panel banner-panel" style="margin-bottom:0;">
+            <div class="banner-panel-top">
+                <div class="panel-header" style="margin-bottom:0;">
+                    <span class="panel-badge"><i class="fas fa-image"></i> إدارة المحتوى</span>
+                    <h2>البنرات الدعائية</h2>
+                    <span class="panel-subtitle">تظهر أعلى صفحة المنتجات كسلايدر تلقائي — ارفع صوراً عالية الجودة وأضف عنواناً أو رابطاً عند الحاجة.</span>
+                </div>
+                <div class="banner-count-pill">البنرات النشطة: <strong id="banner-count">0</strong></div>
+            </div>
+
+            <form id="banner-form" class="banner-studio">
+                <div class="banner-upload-card">
+                    <h3><i class="fas fa-photo-film"></i> رفع الصورة</h3>
+                    <label class="banner-drop-zone" id="banner-drop-zone">
+                        <input type="file" id="banner-file" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="banner-drop-icon" id="banner-drop-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                        <div class="banner-drop-title" id="banner-drop-title">اسحب الصورة هنا أو انقر للاختيار</div>
+                        <p class="banner-drop-hint" id="banner-drop-hint">سيتم ضغط الصورة تلقائياً للحفاظ على سرعة الموقع</p>
+                        <div class="banner-specs">
+                            <span>JPG · PNG · WebP</span>
+                            <span>حتى 5 ميجابايت</span>
+                            <span>1200 × 400 مثالي</span>
+                        </div>
+                    </label>
+                    <div class="banner-live-preview" id="banner-live-preview">
+                        <span class="preview-label">معاينة البنر</span>
+                        <button type="button" class="preview-remove" id="banner-clear-preview" title="إزالة الصورة"><i class="fas fa-times"></i></button>
+                        <img id="banner-preview-img" src="" alt="معاينة">
+                    </div>
+                </div>
+
+                <div class="banner-form-side">
+                    <div class="banner-field">
+                        <label for="banner-title"><i class="fas fa-heading"></i> عنوان البنر</label>
+                        <input type="text" id="banner-title" placeholder="مثال: خصم 20% على البروتين">
+                    </div>
+                    <div class="banner-field">
+                        <label for="banner-link"><i class="fas fa-link"></i> رابط عند النقر</label>
+                        <input type="text" id="banner-link" placeholder="products.html أو https://...">
+                    </div>
+                    <div class="banner-form-actions">
+                        <button type="submit" class="button" id="banner-submit" disabled>
+                            <i class="fas fa-plus-circle"></i> نشر البنر على الموقع
+                        </button>
+                        <button type="button" class="button btn-ghost" id="banner-reset-btn">
+                            <i class="fas fa-rotate-left"></i> إعادة تعيين
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="banner-gallery-header">
+                <h3><i class="fas fa-layer-group" style="color:#2563eb;margin-left:8px;"></i> البنرات المنشورة</h3>
+                <span>ترتيب العرض حسب تاريخ الإضافة</span>
+            </div>
+            <div id="banner-list" class="banner-preview-grid"></div>
+        </section>
+        </div>
+
+            </div><!-- admin-main -->
+        </div><!-- admin-layout -->
+    </div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/admin-users.js"></script>
+    <script src="assets/js/admin-auth.js"></script>
+    <script src="assets/js/store.js"></script>
+    <script>
+        AdminAuth.init(function initDashboard() {
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            document.querySelectorAll('.admin-tab-panel').forEach(function (panel) {
+                panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+            });
+            if (tabId === 'orders') renderOrdersFull();
+            if (tabId === 'users') renderUsersAdmin();
+        }
+
+        document.querySelectorAll('.admin-tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        window.adminSwitchTab = switchTab;
+
+        function fillCategorySelect(selectedId) {
+            const sel = document.getElementById('p-category');
+            const cats = window.SuperChampStore.getCategories();
+            if (!cats.length) {
+                sel.innerHTML = '<option value="">— أضف أصنافاً أولاً —</option>';
+                return;
+            }
+            sel.innerHTML = '<option value="">— اختر الصنف —</option>' +
+                cats.map(function (c) {
+                    return '<option value="' + c.id + '">' + c.label + '</option>';
+                }).join('');
+            if (selectedId) sel.value = selectedId;
+        }
+        fillCategorySelect();
+
+        function renderCategoriesAdmin() {
+            const listEl = document.getElementById('categories-admin-list');
+            const countEl = document.getElementById('categories-count');
+            const cats = window.SuperChampStore.getCategories();
+            const products = window.SuperChampStore.getProducts();
+            countEl.textContent = cats.length;
+            if (!cats.length) {
+                listEl.innerHTML = '<div class="summary-item">لا توجد أصناف. أضف صنفاً من النموذج أعلاه.</div>';
+                return;
+            }
+            listEl.innerHTML = cats.map(function (c) {
+                const count = products.filter(function (p) { return p.category === c.id; }).length;
+                return `
+                    <div class="summary-item">
+                        <div>
+                            <strong>${c.label}</strong>
+                            <br><small style="color:#64748b;">الرمز: <code dir="ltr">${c.id}</code> — ${count} منتج</small>
+                        </div>
+                        <button type="button" class="button small danger" data-delete-cat="${c.id}" ${count ? 'title="يوجد منتجات مرتبطة"' : ''}>
+                            <i class="fas fa-trash-alt"></i> حذف
+                        </button>
+                    </div>`;
+            }).join('');
+            listEl.querySelectorAll('[data-delete-cat]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const res = window.SuperChampStore.deleteCategory(btn.dataset.deleteCat);
+                    if (!res.ok) alert(res.error);
+                    else {
+                        renderCategoriesAdmin();
+                        fillCategorySelect();
+                    }
+                });
+            });
+        }
+
+        document.getElementById('category-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById('category-form-error');
+            errEl.textContent = '';
+            const res = window.SuperChampStore.addCategory(
+                document.getElementById('cat-label').value,
+                document.getElementById('cat-id').value
+            );
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                return;
+            }
+            document.getElementById('category-form').reset();
+            renderCategoriesAdmin();
+            fillCategorySelect();
+            errEl.style.color = '#22c55e';
+            errEl.textContent = 'تمت إضافة الصنف بنجاح';
+            setTimeout(function () { errEl.textContent = ''; errEl.style.color = '#ef4444'; }, 2000);
+        });
+
+        window.onCategoriesUpdated = function () {
+            fillCategorySelect();
+            renderCategoriesAdmin();
+        };
+
+        const notifToggle = document.getElementById('notif-toggle');
+        const notifDropdown = document.getElementById('notif-dropdown');
+        const notifBadge = document.getElementById('notif-badge');
+        const notifList = document.getElementById('notif-list');
+        const ordersTabBadge = document.getElementById('orders-tab-badge');
+
+        function renderOrderItemsHtml(items) {
+            return items.map(function (it) {
+                return escapeHtml(it.name) + ' × ' + it.qty;
+            }).join(' · ');
+        }
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function updateOrdersBadge() {
+            const n = window.SuperChampStore.getUnreadOrdersCount();
+            notifBadge.textContent = n > 99 ? '99+' : n;
+            notifBadge.classList.toggle('show', n > 0);
+            notifToggle.classList.toggle('has-new', n > 0);
+            ordersTabBadge.textContent = n;
+            ordersTabBadge.style.display = n > 0 ? 'inline' : 'none';
+        }
+
+        function openOrderTab(orderId) {
+            switchTab('orders');
+            notifDropdown.classList.remove('open');
+            if (orderId && window.AdminAuth.can('orders_manage')) window.SuperChampStore.markOrderRead(orderId);
+            renderOrdersFull();
+            updateOrdersBadge();
+            renderNotifDropdown();
+        }
+
+        function renderNotifDropdown() {
+            const orders = window.SuperChampStore.getOrders();
+            if (!orders.length) {
+                notifList.innerHTML = '<div class="notif-empty"><i class="fas fa-inbox" style="font-size:28px;display:block;margin-bottom:8px;"></i>لا توجد طلبات بعد</div>';
+                return;
+            }
+            notifList.innerHTML = orders.slice(0, 15).map(function (o) {
+                return `
+                    <div class="notif-order${o.read ? '' : ' unread'}" data-order-id="${o.id}">
+                        <div class="notif-order-top">
+                            <strong>طلب #${o.id.slice(-6)}</strong>
+                            <span>${window.SuperChampStore.formatOrderDate(o.createdAt)}</span>
+                        </div>
+                        <div class="notif-order-items">${renderOrderItemsHtml(o.items)}</div>
+                        <div class="notif-order-total">${window.SuperChampStore.formatPrice(o.total)}</div>
+                    </div>`;
+            }).join('');
+            notifList.querySelectorAll('.notif-order').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    openOrderTab(el.dataset.orderId);
+                });
+            });
+        }
+
+        function buildStatusSelect(order) {
+            const st = order.status || 'pending';
+            if (!window.AdminAuth.can('orders_ship') && !window.AdminAuth.can('orders_manage')) {
+                return '<span class="status-badge status-' + st + '">' + window.SuperChampStore.getOrderStatusLabel(st) + '</span>';
+            }
+            const labels = window.SuperChampStore.ORDER_STATUS_LABELS;
+            let opts = Object.keys(labels);
+            if (window.AdminAuth.getUser().role === 'shipping') {
+                opts = ['processing', 'shipped', 'delivered'];
+                if (opts.indexOf(st) === -1) opts.unshift(st);
+            }
+            return '<select class="order-status-select" data-order-status="' + order.id + '">' +
+                opts.map(function (key) {
+                    return '<option value="' + key + '"' + (key === st ? ' selected' : '') + '>' + labels[key] + '</option>';
+                }).join('') + '</select>';
+        }
+
+        function renderOrdersFull() {
+            const container = document.getElementById('orders-full-list');
+            const orders = window.SuperChampStore.getOrders();
+            const canManage = window.AdminAuth.can('orders_manage');
+            if (!orders.length) {
+                container.innerHTML = '<div class="panel"><p style="text-align:center;color:#64748b;padding:40px;">لا توجد طلبات بيع حتى الآن.</p></div>';
+                return;
+            }
+            container.innerHTML = orders.map(function (o) {
+                const st = o.status || 'pending';
+                const rows = o.items.map(function (it) {
+                    return '<tr><td>' + escapeHtml(it.name) + '</td><td>' + it.qty + '</td><td>' +
+                        window.SuperChampStore.formatPrice(it.price) + '</td><td>' +
+                        window.SuperChampStore.formatPrice(it.lineTotal) + '</td></tr>';
+                }).join('');
+                return '<div class="order-detail-card' + (o.read ? '' : ' unread') + '">' +
+                    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">' +
+                    '<div><strong style="font-size:16px;">طلب #' + o.id.slice(-8) + '</strong>' +
+                    '<span style="display:block;color:#64748b;font-size:13px;margin-top:4px;">' + window.SuperChampStore.formatOrderDate(o.createdAt) + '</span></div>' +
+                    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+                    buildStatusSelect(o) +
+                    '<span style="font-weight:800;color:#22c55e;">' + window.SuperChampStore.formatPrice(o.total) + '</span>' +
+                    (!o.read ? '<span style="background:#2563eb;color:#fff;font-size:11px;padding:4px 10px;border-radius:8px;">جديد</span>' : '') +
+                    (canManage ? '<button type="button" class="button small secondary" data-mark-read="' + o.id + '">مقروء</button>' : '') +
+                    (canManage ? '<button type="button" class="button small danger" data-del-order="' + o.id + '">حذف</button>' : '') +
+                    '</div></div>' +
+                    '<table class="order-items-table"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+            }).join('');
+            container.querySelectorAll('[data-mark-read]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    window.SuperChampStore.markOrderRead(btn.dataset.markRead);
+                    renderOrdersFull();
+                    updateOrdersBadge();
+                    renderNotifDropdown();
+                });
+            });
+            container.querySelectorAll('[data-del-order]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (confirm('حذف هذا الطلب؟')) {
+                        window.SuperChampStore.deleteOrder(btn.dataset.delOrder);
+                        renderOrdersFull();
+                        updateOrdersBadge();
+                        renderNotifDropdown();
+                    }
+                });
+            });
+            container.querySelectorAll('[data-order-status]').forEach(function (sel) {
+                sel.addEventListener('change', function () {
+                    window.SuperChampStore.updateOrderStatus(sel.dataset.orderStatus, sel.value);
+                    renderNotifDropdown();
+                });
+            });
+        }
+
+        notifToggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            notifDropdown.classList.toggle('open');
+            if (notifDropdown.classList.contains('open')) renderNotifDropdown();
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!document.getElementById('notif-wrap').contains(e.target)) {
+                notifDropdown.classList.remove('open');
+            }
+        });
+
+        document.getElementById('notif-mark-all').addEventListener('click', function () {
+            window.SuperChampStore.markAllOrdersRead();
+            updateOrdersBadge();
+            renderNotifDropdown();
+            renderOrdersFull();
+        });
+
+        document.getElementById('orders-mark-all-btn').addEventListener('click', function () {
+            window.SuperChampStore.markAllOrdersRead();
+            updateOrdersBadge();
+            renderNotifDropdown();
+            renderOrdersFull();
+        });
+
+        document.getElementById('orders-clear-read-btn').addEventListener('click', function () {
+            if (!confirm('حذف كل الطلبات المقروءة؟')) return;
+            const keep = window.SuperChampStore.getOrders().filter(function (o) { return !o.read; });
+            window.SuperChampStore.saveOrders(keep);
+            renderOrdersFull();
+            updateOrdersBadge();
+            renderNotifDropdown();
+        });
+
+        window.onOrdersUpdated = function () {
+            updateOrdersBadge();
+            renderNotifDropdown();
+            if (document.getElementById('tab-orders').classList.contains('active')) renderOrdersFull();
+        };
+
+        if (!window.AdminAuth.can('orders')) {
+            document.getElementById('notif-wrap')?.classList.add('perm-hidden');
+        }
+
+        updateOrdersBadge();
+        renderNotifDropdown();
+        renderOrdersFull();
+
+        function fillRoleSelect() {
+            const sel = document.getElementById('user-role');
+            sel.innerHTML = Object.keys(window.AdminUsers.ROLES).map(function (key) {
+                const r = window.AdminUsers.ROLES[key];
+                return '<option value="' + key + '">' + r.label + '</option>';
+            }).join('');
+        }
+
+        function renderRolesLegend() {
+            document.getElementById('roles-legend').innerHTML = Object.keys(window.AdminUsers.ROLES).map(function (key) {
+                const r = window.AdminUsers.ROLES[key];
+                const perms = r.permissions.map(function (p) {
+                    const names = {
+                        overview: 'نظرة عامة', orders: 'الطلبات', orders_manage: 'إدارة الطلبات',
+                        orders_ship: 'تحديث الشحن', products: 'المنتجات', categories: 'الأصناف',
+                        banners: 'البنرات', users: 'المستخدمين'
+                    };
+                    return names[p] || p;
+                }).join(' · ');
+                return '<div class="role-card"><strong>' + r.label + '</strong><small>' + r.description + '</small><small style="display:block;margin-top:6px;color:#2563eb;">' + perms + '</small></div>';
+            }).join('');
+        }
+
+        function resetUserForm() {
+            document.getElementById('user-form').reset();
+            document.getElementById('user-edit-id').value = '';
+            document.getElementById('user-active').checked = true;
+            document.getElementById('user-active-row').style.display = 'none';
+            document.getElementById('user-username').disabled = false;
+            document.getElementById('user-submit-btn').innerHTML = '<i class="fas fa-user-plus"></i> حفظ المستخدم';
+            document.getElementById('user-password').placeholder = '6 أحرف على الأقل';
+            fillRoleSelect();
+        }
+
+        function renderUsersAdmin() {
+            const listEl = document.getElementById('users-admin-list');
+            const users = window.AdminUsers.getUsers();
+            const me = window.AdminAuth.getUser();
+            document.getElementById('users-count').textContent = users.length;
+            listEl.innerHTML = users.map(function (u) {
+                const roleLabel = window.AdminUsers.getRoleInfo(u.role).label;
+                const inactive = u.active === false ? ' <span style="color:#ef4444;">(معطّل)</span>' : '';
+                return '<div class="summary-item">' +
+                    '<div><strong>' + escapeHtml(u.name) + inactive + '</strong><br><small>@' + escapeHtml(u.username) + ' — ' + roleLabel + '</small></div>' +
+                    '<div style="display:flex;gap:6px;">' +
+                    '<button type="button" class="button small secondary" data-edit-user="' + u.id + '">تعديل</button>' +
+                    (u.id !== me.id ? '<button type="button" class="button small danger" data-del-user="' + u.id + '">حذف</button>' : '') +
+                    '</div></div>';
+            }).join('');
+            listEl.querySelectorAll('[data-edit-user]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const u = window.AdminUsers.getUserById(btn.dataset.editUser);
+                    if (!u) return;
+                    document.getElementById('user-edit-id').value = u.id;
+                    document.getElementById('user-name').value = u.name;
+                    document.getElementById('user-username').value = u.username;
+                    document.getElementById('user-username').disabled = true;
+                    document.getElementById('user-role').value = u.role;
+                    document.getElementById('user-active').checked = u.active !== false;
+                    document.getElementById('user-active-row').style.display = '';
+                    document.getElementById('user-password').value = '';
+                    document.getElementById('user-password').placeholder = 'اتركها فارغة إن لم تُرد التغيير';
+                    document.getElementById('user-submit-btn').innerHTML = '<i class="fas fa-save"></i> تحديث المستخدم';
+                    switchTab('users');
+                });
+            });
+            listEl.querySelectorAll('[data-del-user]').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    const res = window.AdminUsers.deleteUser(btn.dataset.delUser, me.id);
+                    if (!res.ok) alert(res.error);
+                    else renderUsersAdmin();
+                });
+            });
+        }
+
+        fillRoleSelect();
+        renderRolesLegend();
+        renderUsersAdmin();
+
+        document.getElementById('user-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!window.AdminAuth.can('users')) {
+                alert('ليس لديك صلاحية إدارة المستخدمين');
+                return;
+            }
+            const errEl = document.getElementById('user-form-error');
+            errEl.textContent = '';
+            const editId = document.getElementById('user-edit-id').value;
+            const data = {
+                name: document.getElementById('user-name').value,
+                username: document.getElementById('user-username').value,
+                password: document.getElementById('user-password').value,
+                role: document.getElementById('user-role').value,
+                active: document.getElementById('user-active').checked
+            };
+            let res;
+            if (editId) {
+                res = await window.AdminUsers.updateUser(editId, data, window.AdminAuth.getUser().id);
+            } else {
+                res = await window.AdminUsers.addUser(data);
+            }
+            if (!res.ok) {
+                errEl.textContent = res.error;
+                return;
+            }
+            resetUserForm();
+            renderUsersAdmin();
+            errEl.style.color = '#22c55e';
+            errEl.textContent = 'تم الحفظ بنجاح';
+            setTimeout(function () { errEl.textContent = ''; errEl.style.color = '#ef4444'; }, 2000);
+        });
+
+        document.getElementById('user-cancel-btn').addEventListener('click', resetUserForm);
+
+        const form = document.getElementById('product-form');
+        const listEl = document.getElementById('product-list');
+        const bestSellingEl = document.getElementById('best-selling');
+        const lowStockEl = document.getElementById('low-stock');
+        const refreshBtn = document.getElementById('refresh-dashboard');
+        const cancelEditBtn = document.getElementById('cancel-edit');
+
+        function formatPrice(value){
+            const cur = (window.SiteConfig && window.SiteConfig.currency) || 'د.إ';
+            const loc = (window.SiteConfig && window.SiteConfig.locale) || 'ar-AE';
+            return Number(value).toLocaleString(loc) + ' ' + cur;
+        }
+
+        function resetForm(){
+            form.reset();
+            form.querySelector('#p-stock').value = 20;
+            form.querySelector('#p-soldCount').value = 0;
+            fillCategorySelect();
+            delete form.dataset.editId;
+        }
+
+        function populateForm(product){
+            document.getElementById('p-name').value = product.name;
+            document.getElementById('p-price').value = product.price;
+            document.getElementById('p-image').value = product.image || '';
+            fillCategorySelect(product.category || '');
+            document.getElementById('p-icon').value = product.icon || '';
+            document.getElementById('p-salePrice').value = product.salePrice || '';
+            document.getElementById('p-stock').value = product.stock || 0;
+            document.getElementById('p-soldCount').value = product.soldCount || 0;
+            document.getElementById('p-onSale').checked = !!product.onSale;
+            document.getElementById('p-featured').checked = !!product.featured;
+            form.dataset.editId = product.id;
+        }
+
+        function renderStats(){
+            const stats = window.SuperChampStore.getStats();
+            document.getElementById('stat-total-products').textContent = stats.totalProducts;
+            document.getElementById('stat-total-sales').textContent = stats.totalSales;
+            document.getElementById('stat-total-revenue').textContent = formatPrice(stats.totalRevenue);
+            document.getElementById('stat-low-stock').textContent = stats.lowStockCount;
+        }
+
+        function renderProductList(){
+            const products = window.SuperChampStore.getProducts();
+            listEl.innerHTML = products.map(p => {
+                const status = p.stock <= 0 ? 'نفذت' : p.stock <= 6 ? 'قريب على النفاذ' : p.onSale ? 'عرض' : 'متاح';
+                return `
+                    <tr>
+                        <td><strong>${p.name}</strong><br><small>${p.image || p.icon || ''}</small></td>
+                        <td>${window.getCategoryLabel ? getCategoryLabel(p.category) : (p.category || '-')}</td>
+                        <td>${formatPrice(p.onSale ? p.salePrice : p.price)}</td>
+                        <td>${p.stock || 0}</td>
+                        <td>${p.soldCount || 0}</td>
+                        <td>${status}</td>
+                        <td class="actions-cell">
+                            <button class="button small" data-action="edit" data-id="${p.id}">تعديل</button>
+                            <button class="button small danger" data-action="delete" data-id="${p.id}">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('button[data-action="edit"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const product = window.SuperChampStore.getProducts().find(p => p.id === btn.dataset.id);
+                    if (product) {
+                        populateForm(product);
+                        switchTab('product-form');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+            listEl.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if(confirm('هل أنت متأكد من حذف هذا المنتج؟')){
+                        window.SuperChampStore.deleteProduct(btn.dataset.id);
+                        renderDashboard();
+                    }
+                });
+            });
+        }
+
+        function renderBestSelling(){
+            const stats = window.SuperChampStore.getStats();
+            if(stats.bestSelling.length === 0){
+                bestSellingEl.innerHTML = '<div class="summary-item">لا توجد بيانات مبيعات حتى الآن.</div>';
+                return;
+            }
+            bestSellingEl.innerHTML = stats.bestSelling.map(p=>`
+                <div class="summary-item">
+                    <strong>${p.name}</strong>
+                    <span>مباع: ${p.soldCount || 0}</span>
+                    <span>${formatPrice(p.onSale ? p.salePrice : p.price)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderLowStock(){
+            const stats = window.SuperChampStore.getStats();
+            if(stats.almostOut.length === 0){
+                lowStockEl.innerHTML = '<div class="summary-item">لا توجد منتجات قريبة على النفاذ.</div>';
+                return;
+            }
+            lowStockEl.innerHTML = stats.almostOut.map(p=>`
+                <div class="summary-item">
+                    <strong>${p.name}</strong>
+                    <span>المخزون: ${p.stock || 0}</span>
+                    <span>مباع: ${p.soldCount || 0}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderDashboard(){
+            renderStats();
+            renderProductList();
+            renderBestSelling();
+            renderLowStock();
+        }
+
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            if (!window.AdminAuth.can('products')) {
+                alert('ليس لديك صلاحية تعديل المنتجات');
+                return;
+            }
+            const category = document.getElementById('p-category').value;
+            if (!category) {
+                alert('اختر صنف المنتج من القائمة');
+                switchTab('product-form');
+                return;
+            }
+            const productData = {
+                name: document.getElementById('p-name').value.trim(),
+                price: Number(document.getElementById('p-price').value) || 0,
+                image: document.getElementById('p-image').value.trim(),
+                category: category,
+                icon: document.getElementById('p-icon').value.trim() || 'fas fa-pills',
+                onSale: document.getElementById('p-onSale').checked,
+                featured: document.getElementById('p-featured').checked,
+                salePrice: Number(document.getElementById('p-salePrice').value) || 0,
+                stock: Number(document.getElementById('p-stock').value) || 0,
+                soldCount: Number(document.getElementById('p-soldCount').value) || 0
+            };
+            if(form.dataset.editId){
+                productData.id = form.dataset.editId;
+                window.SuperChampStore.updateProduct(productData);
+            } else {
+                window.SuperChampStore.addProduct(productData);
+            }
+            resetForm();
+            renderDashboard();
+        });
+
+        document.getElementById('clear-storage').addEventListener('click', function(){
+            if(confirm('مسح كل المنتجات؟ سيؤدي ذلك لإعادة البداية.')){
+                localStorage.removeItem('superchamp_products_v1');
+                location.reload();
+            }
+        });
+
+        refreshBtn.addEventListener('click', renderDashboard);
+        cancelEditBtn.addEventListener('click', resetForm);
+
+        const bannerForm = document.getElementById('banner-form');
+        const bannerFile = document.getElementById('banner-file');
+        const bannerSubmit = document.getElementById('banner-submit');
+        const bannerListEl = document.getElementById('banner-list');
+        const bannerDropZone = document.getElementById('banner-drop-zone');
+        const bannerLivePreview = document.getElementById('banner-live-preview');
+        const bannerPreviewImg = document.getElementById('banner-preview-img');
+        const bannerCountEl = document.getElementById('banner-count');
+        const bannerDropTitle = document.getElementById('banner-drop-title');
+        const bannerDropHint = document.getElementById('banner-drop-hint');
+        const bannerUploadCard = document.querySelector('.banner-upload-card');
+        let pendingBannerImage = null;
+        let pendingFileName = '';
+
+        function showBannerPreview(dataUrl, fileName){
+            pendingBannerImage = dataUrl;
+            pendingFileName = fileName || '';
+            bannerPreviewImg.src = dataUrl;
+            bannerLivePreview.classList.add('visible');
+            bannerDropZone.classList.add('has-file');
+            bannerUploadCard.classList.add('has-preview');
+            bannerDropTitle.textContent = 'اضغط لتغيير الصورة';
+            bannerDropHint.textContent = fileName ? 'الملف: ' + fileName : 'جاهزة للنشر';
+            bannerSubmit.disabled = false;
+        }
+
+        function hideBannerPreview(){
+            pendingBannerImage = null;
+            pendingFileName = '';
+            bannerPreviewImg.src = '';
+            bannerLivePreview.classList.remove('visible');
+            bannerDropZone.classList.remove('has-file');
+            bannerUploadCard.classList.remove('has-preview');
+            bannerDropTitle.textContent = 'اسحب الصورة هنا أو انقر للاختيار';
+            bannerDropHint.textContent = 'سيتم ضغط الصورة تلقائياً للحفاظ على سرعة الموقع';
+            bannerSubmit.disabled = true;
+            bannerFile.value = '';
+        }
+
+        function renderBannerList(){
+            const banners = window.SuperChampStore.getBanners();
+            bannerCountEl.textContent = banners.length;
+            if(!banners.length){
+                bannerListEl.innerHTML = `
+                    <div class="empty-banners">
+                        <i class="fas fa-images"></i>
+                        <strong>لا توجد بنرات منشورة بعد</strong>
+                        ارفع أول بنر من النموذج أعلاه ليظهر في أعلى صفحة المنتجات
+                    </div>`;
+                return;
+            }
+            bannerListEl.innerHTML = banners.map((b, i) => `
+                <article class="banner-preview-card">
+                    <div class="banner-thumb">
+                        <span class="banner-order">#${i + 1}</span>
+                        <div class="banner-actions">
+                            <button type="button" class="button small danger" data-banner-delete="${b.id}">
+                                <i class="fas fa-trash-alt"></i> حذف
+                            </button>
+                        </div>
+                        <img src="${b.image}" alt="${b.title || 'بنر'}">
+                    </div>
+                    <div class="banner-meta">
+                        <strong>${b.title || 'بدون عنوان'}</strong>
+                        <small class="${b.link ? '' : 'no-link'}">${b.link || 'لا يوجد رابط'}</small>
+                    </div>
+                </article>
+            `).join('');
+            bannerListEl.querySelectorAll('[data-banner-delete]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if(confirm('حذف هذا البنر من الموقع؟')){
+                        window.SuperChampStore.deleteBanner(btn.dataset.bannerDelete);
+                        renderBannerList();
+                    }
+                });
+            });
+        }
+
+        function resetBannerForm(){
+            document.getElementById('banner-title').value = '';
+            document.getElementById('banner-link').value = '';
+            hideBannerPreview();
+        }
+
+        async function handleBannerFile(file){
+            if(!file || !file.type.startsWith('image/')){
+                alert('يرجى اختيار ملف صورة صالح.');
+                return;
+            }
+            if(file.size > 5 * 1024 * 1024){
+                alert('حجم الصورة كبير جداً. الحد الأقصى 5 ميجابايت.');
+                return;
+            }
+            bannerDropHint.textContent = 'جاري ضغط الصورة...';
+            try{
+                const compressed = await window.SuperChampStore.compressImageFile(file);
+                showBannerPreview(compressed, file.name);
+            } catch(err){
+                hideBannerPreview();
+                alert('تعذر معالجة الصورة. جرّب ملفاً آخر.');
+            }
+        }
+
+        bannerFile.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if(file) handleBannerFile(file);
+        });
+
+        bannerDropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            bannerDropZone.classList.add('dragover');
+        });
+        bannerDropZone.addEventListener('dragleave', () => bannerDropZone.classList.remove('dragover'));
+        bannerDropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            bannerDropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if(file) handleBannerFile(file);
+        });
+
+        document.getElementById('banner-clear-preview').addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            hideBannerPreview();
+        });
+
+        document.getElementById('banner-reset-btn').addEventListener('click', resetBannerForm);
+
+        bannerForm.addEventListener('submit', e => {
+            e.preventDefault();
+            if(!pendingBannerImage){
+                alert('اختر صورة أولاً.');
+                return;
+            }
+            const btn = bannerSubmit;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري النشر...';
+            setTimeout(() => {
+                window.SuperChampStore.addBanner({
+                    image: pendingBannerImage,
+                    title: document.getElementById('banner-title').value.trim(),
+                    link: document.getElementById('banner-link').value.trim()
+                });
+                resetBannerForm();
+                renderBannerList();
+                btn.innerHTML = '<i class="fas fa-check"></i> تم النشر!';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-plus-circle"></i> نشر البنر على الموقع';
+                }, 1500);
+            }, 400);
+        });
+
+        renderDashboard();
+        renderBannerList();
+        renderCategoriesAdmin();
+
+        setInterval(function () {
+            updateOrdersBadge();
+        }, 5000);
+
+        }); /* AdminAuth.init */
+    </script>
+</body>
+</html>
